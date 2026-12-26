@@ -1,0 +1,10 @@
+{{define "content"}}
+<section class="card auth">
+  <div class="auth-brand">{{template "mark" .}}<h1>Two-factor code</h1><p class="muted">Enter the 6-digit code from your authenticator app, or a recovery code.</p></div>
+  <form method="post" action="/login/code" class="stack">
+    <label>Code <input name="code" autocomplete="one-time-code" required autofocus maxlength="20"></label>
+    <button>Verify</button>
+  </form>
+  <form method="post" action="/logout"><button class="ghost wide">Cancel</button></form>
+</section>
+{{end}}

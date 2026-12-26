@@ -1,0 +1,42 @@
+{{define "content"}}
+<h1>Your account</h1>
+{{if .User.MustChange}}<p class="notice warn">Choose your own password before continuing.</p>{{end}}
+<div class="grid">
+<section class="card">
+  <h2>Change password</h2>
+  <form method="post" action="/account/password" class="stack">
+    <label>Current password <input type="password" name="current_password" autocomplete="current-password" required></label>
+    <label>New password <input type="password" name="new_password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+    <label>Repeat new password <input type="password" name="repeat_password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+    <button>Change password</button>
+  </form>
+</section>
+{{if not .User.MustChange}}
+<section class="card">
+  <h2>Two-factor authentication <span class="badge {{if .User.TOTPEnabled}}process{{else}}unknown{{end}}">{{if .User.TOTPEnabled}}on{{else}}off{{end}}</span></h2>
+  {{if .Data.RecoveryCodes}}
+    <p class="notice warn">Save these recovery codes now. Each works once, and they are not shown again.</p>
+    <ul class="codes">{{range .Data.RecoveryCodes}}<li><code>{{.}}</code></li>{{end}}</ul>
+    <p><a href="/account">Done</a></p>
+  {{else if .Data.QR}}
+    <p>Scan with your authenticator app, then enter the code it shows.</p>
+    <img class="qr" src="{{.Data.QR}}" alt="QR code for the authenticator app" width="220" height="220">
+    <p class="muted small">Or type this key: <code>{{.Data.Secret}}</code></p>
+    <form method="post" action="/account/2fa/confirm" class="stack">
+      <label>6-digit code <input name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="7"></label>
+      <button>Turn on</button>
+    </form>
+  {{else if .User.TOTPEnabled}}
+    <p class="muted">Signing in asks for a code from your authenticator app.</p>
+    <form method="post" action="/account/2fa/disable" class="stack">
+      <label>Password <input type="password" name="current_password" autocomplete="current-password" required></label>
+      <button class="danger">Turn off</button>
+    </form>
+  {{else}}
+    <p class="muted">Optional. Adds a code from an authenticator app (Aegis, Google Authenticator, 1Password…) to your sign-in.</p>
+    <form method="post" action="/account/2fa/start"><button>Set up</button></form>
+  {{end}}
+</section>
+{{end}}
+</div>
+{{end}}

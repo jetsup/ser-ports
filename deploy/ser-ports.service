@@ -1,0 +1,22 @@
+# User service: no root needed.
+#   mkdir -p ~/.config/systemd/user
+#   cp deploy/s-ports.service ~/.config/systemd/user/   (adjust the path below)
+#   systemctl --user daemon-reload && systemctl --user enable --now s-ports
+#   loginctl enable-linger $USER      # keep running after you log out
+[Unit]
+Description=S-Ports port dashboard
+
+[Service]
+WorkingDirectory=/opt/Creations/Projects/s-ports
+ExecStart=/opt/Creations/Projects/s-ports/s-ports
+Restart=on-failure
+RestartSec=5
+# stay out of the way of everything else on the server
+Nice=10
+CPUWeight=20
+MemoryHigh=96M
+MemoryMax=192M
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

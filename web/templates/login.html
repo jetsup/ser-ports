@@ -1,0 +1,10 @@
+{{define "content"}}
+<section class="card auth">
+  <div class="auth-brand">{{template "mark" .}}<h1>{{.S.AppName}}</h1><p class="muted">{{.S.Tagline}}</p></div>
+  <form method="post" action="/login" class="stack">
+    <label>Username <input name="username" autocomplete="username" autocapitalize="none" required autofocus></label>
+    <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+    <button>Sign in</button>
+  </form>
+</section>
+{{end}}

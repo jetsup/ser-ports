@@ -1,0 +1,68 @@
+{{define "content"}}
+<h1>Access</h1>
+<p class="muted">A user gets their own permissions plus those of every group they belong to.</p>
+<h2>Users</h2>
+<div class="list">
+{{range $u := .Data.Users}}
+  <details class="card">
+    <summary><strong>{{$u.Username}}</strong>
+      {{if $u.IsSuper}}<span class="badge process">super admin</span>{{end}}
+      {{if $u.Disabled}}<span class="badge unknown">disabled</span>{{end}}
+      {{if $u.TOTPEnabled}}<span class="badge docker">2FA</span>{{end}}</summary>
+    {{if $u.IsSuper}}<p class="muted">Has every permission. Password and 2FA are managed on the Account page.</p>
+    {{else if eq $u.ID $.User.ID}}<p class="muted">This is you. Use the Account page.</p>
+    {{else if not $u.Editable}}<p class="muted">This user has access you do not have, so you cannot edit them.</p>
+    {{else}}
+    <form method="post" action="/access/users/{{$u.ID}}" class="stack">
+      <fieldset><legend>Permissions</legend>{{range $.Data.Permissions}}<label class="check"><input type="checkbox" name="perm" value="{{.ID}}" {{if has $u.Own .ID}}checked{{end}}> {{.Label}}</label>{{end}}</fieldset>
+      {{if $.Data.Groups}}<fieldset><legend>Groups</legend>{{range $.Data.Groups}}{{if .Editable}}<label class="check"><input type="checkbox" name="group" value="{{.ID}}" {{if has $u.GroupIDs .ID}}checked{{end}}> {{.Name}}</label>{{end}}{{end}}</fieldset>{{end}}
+      <label>Reset password (leave blank to keep) <input type="password" name="password" autocomplete="new-password" maxlength="72"></label>
+      <label class="check"><input type="checkbox" name="disabled" value="1" {{if $u.Disabled}}checked{{end}}> Disable this account</label>
+      <div class="row">
+        <button name="action" value="save">Save</button>
+        {{if $u.TOTPEnabled}}<button class="ghost" name="action" value="reset_2fa">Turn off their 2FA</button>{{end}}
+        <button class="danger" name="action" value="delete" data-confirm="Delete user {{$u.Username}}?">Delete</button>
+      </div>
+    </form>
+    {{end}}
+  </details>
+{{end}}
+  <details class="card add">
+    <summary>+ Add user</summary>
+    <form method="post" action="/access/users" class="stack">
+      <label>Username <input name="username" autocomplete="off" autocapitalize="none" required></label>
+      <label>Temporary password (they must change it) <input type="password" name="password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+      <fieldset><legend>Permissions</legend>{{range .Data.Permissions}}<label class="check"><input type="checkbox" name="perm" value="{{.ID}}" {{if eq .ID "ports.view"}}checked{{end}}> {{.Label}}</label>{{end}}</fieldset>
+      {{if .Data.Groups}}<fieldset><legend>Groups</legend>{{range .Data.Groups}}{{if .Editable}}<label class="check"><input type="checkbox" name="group" value="{{.ID}}"> {{.Name}}</label>{{end}}{{end}}</fieldset>{{end}}
+      <button>Create user</button>
+    </form>
+  </details>
+</div>
+
+<h2>Groups</h2>
+<div class="list">
+{{range $g := .Data.Groups}}
+  <details class="card">
+    <summary><strong>{{$g.Name}}</strong> <span class="muted">{{$g.Members}} member(s)</span></summary>
+    {{if $g.Editable}}
+    <form method="post" action="/access/groups/{{$g.ID}}" class="stack">
+      <label>Name <input name="name" value="{{$g.Name}}" maxlength="40" required></label>
+      <fieldset><legend>Permissions</legend>{{range $.Data.Permissions}}<label class="check"><input type="checkbox" name="perm" value="{{.ID}}" {{if has $g.Permissions .ID}}checked{{end}}> {{.Label}}</label>{{end}}</fieldset>
+      <div class="row">
+        <button name="action" value="save">Save</button>
+        <button class="danger" name="action" value="delete" data-confirm="Delete group {{$g.Name}}?">Delete</button>
+      </div>
+    </form>
+    {{else}}<p class="muted">This group grants access you do not have.</p>{{end}}
+  </details>
+{{end}}
+  <details class="card add">
+    <summary>+ Add group</summary>
+    <form method="post" action="/access/groups" class="stack">
+      <label>Name <input name="name" maxlength="40" required></label>
+      <fieldset><legend>Permissions</legend>{{range .Data.Permissions}}<label class="check"><input type="checkbox" name="perm" value="{{.ID}}"> {{.Label}}</label>{{end}}</fieldset>
+      <button>Create group</button>
+    </form>
+  </details>
+</div>
+{{end}}

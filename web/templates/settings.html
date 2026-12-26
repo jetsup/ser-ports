@@ -1,0 +1,42 @@
+{{define "content"}}
+<h1>Settings</h1>
+<form method="post" action="/settings" enctype="multipart/form-data">
+<div class="grid">
+<section class="card stack">
+  <h2>Branding</h2>
+  <label>App name <input name="app_name" value="{{.S.AppName}}" maxlength="40" required></label>
+  <label>Tagline (sign-in page) <input name="tagline" value="{{.S.Tagline}}" maxlength="120"></label>
+  <label>Footer text <input name="footer_text" value="{{.S.FooterText}}" maxlength="200"></label>
+  <label>Logo (PNG, JPEG, WebP or GIF, up to 512 KB) <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+  {{if .S.LogoVersion}}<div class="row">{{template "mark" .}}<label class="check"><input type="checkbox" name="remove_logo" value="1"> Remove logo</label></div>{{end}}
+</section>
+<section class="card stack">
+  <h2>Appearance</h2>
+  <label>Accent colour
+    <span class="colour"><svg class="swatch" viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="{{.S.Accent}}"/></svg>
+    <input name="accent" value="{{.S.Accent}}" pattern="#[0-9a-fA-F]{6}" maxlength="7" required spellcheck="false" data-hint="Use a colour like #4f46e5."></span></label>
+  <div class="row swatches" role="group" aria-label="Preset colours">
+    {{range swatches}}<button type="button" data-colour="{{.}}" aria-label="Use {{.}}" data-tip="{{.}}"><svg viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="{{.}}"/></svg></button>{{end}}
+  </div>
+  <label>Theme <select name="theme">
+    <option value="auto" {{if eq .S.Theme "auto"}}selected{{end}}>Follow the device</option>
+    <option value="light" {{if eq .S.Theme "light"}}selected{{end}}>Light</option>
+    <option value="dark" {{if eq .S.Theme "dark"}}selected{{end}}>Dark</option></select></label>
+  <label>Table density <select name="density">
+    <option value="comfortable" {{if eq .S.Density "comfortable"}}selected{{end}}>Comfortable</option>
+    <option value="compact" {{if eq .S.Density "compact"}}selected{{end}}>Compact</option></select></label>
+  <label>Corner radius (0–24 px) <input type="number" name="radius" min="0" max="24" value="{{.S.Radius}}" required></label>
+</section>
+<section class="card stack">
+  <h2>Scanning</h2>
+  <label>Scan every (minutes) <input type="number" name="scan_interval" min="1" max="1440" value="{{.S.ScanInterval}}" required></label>
+  <p class="muted small">Scans only read <code>/proc</code>; no service is contacted or interrupted.</p>
+</section>
+<section class="card stack">
+  <h2>Custom CSS</h2>
+  <label>Added after the built-in styles <textarea name="custom_css" rows="8" spellcheck="false" maxlength="20000" placeholder=".sidebar { border-right-width: 3px; }">{{.S.CustomCSS}}</textarea></label>
+</section>
+</div>
+<p><button>Save settings</button></p>
+</form>
+{{end}}

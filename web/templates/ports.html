@@ -1,0 +1,36 @@
+{{define "content"}}
+<div class="head">
+  <div><h1>Ports</h1><p class="muted" id="status" role="status">Loading…</p></div>
+  {{if .User.Can "ports.scan"}}<button id="scan">Scan now</button>{{end}}
+</div>
+<dl class="stats">
+  <div><dt>Open ports</dt><dd id="s-total">–</dd></div>
+  <div><dt>On all interfaces</dt><dd id="s-public">–</dd></div>
+  <div><dt>This machine only</dt><dd id="s-local">–</dd></div>
+  <div><dt>Active connections</dt><dd id="s-conns">–</dd></div>
+</dl>
+<div class="toolbar">
+  <input type="search" id="q" placeholder="Search port, service or command…  ( / )" aria-label="Search port, service or command">
+  <select id="f-proto" aria-label="Protocol"><option value="">TCP and UDP</option><option value="tcp">TCP</option><option value="udp">UDP</option></select>
+  <select id="f-exposure" aria-label="Exposure"><option value="">Any exposure</option><option value="public">All interfaces</option><option value="network">One network</option><option value="local">Local only</option></select>
+</div>
+<div class="card table-wrap">
+  <table id="ports">
+    <thead><tr>
+      <th data-key="port" aria-sort="ascending"><button>Port</button></th>
+      <th data-key="proto"><button>Proto</button></th>
+      <th data-key="service"><button>Service</button></th>
+      <th data-key="process"><button>App</button></th>
+      <th data-key="command"><button>Command</button></th>
+      <th data-key="user"><button>User</button></th>
+      <th data-key="pid"><button>PID</button></th>
+      <th data-key="exposure"><button>Listening on</button></th>
+      <th data-key="connections"><button>Conns</button></th>
+      <th data-key="first_seen"><button>First seen</button></th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="empty muted" id="empty" hidden>No ports match.</p>
+</div>
+<p class="muted small">Badges: <span class="badge docker">docker</span> named from the container list · <span class="badge likely">likely</span> inferred from the owning user and port · <span class="badge port">by port</span> the usual service for that port · <span class="badge unknown">unknown</span> owned by another user.</p>
+{{end}}
