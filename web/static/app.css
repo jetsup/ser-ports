@@ -191,3 +191,9 @@ dialog .row { justify-content: flex-end; }
 summary::marker { color: var(--muted); }
 .menu { position: fixed; inset: auto auto 4rem .75rem; width: 208px; margin: 0; padding: .3rem; color: var(--text); box-shadow: 0 10px 30px #0004; }
 .menu .navlink { color: var(--text); }
+.pager { display: flex; align-items: center; gap: .75rem 1.25rem; flex-wrap: wrap; margin-top: .75rem; }
+.pager nav { margin-left: auto; gap: .3rem; }
+.pager select { background: var(--surface); }
+.pager button { min-width: 2.3rem; padding: .35rem .6rem; }
+.pager button[aria-current] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.pager button:disabled { cursor: default; opacity: .4; }

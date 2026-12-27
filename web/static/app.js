@@ -124,7 +124,14 @@ for (const input of document.querySelectorAll('input[type=password]')) {
   if (!table) return;
   const $ = id => document.getElementById(id);
   const body = table.tBodies[0];
-  let ports = [], sortKey = 'port', dir = 1;
+  let ports = [], sortKey = 'port', dir = 1, page = 1;
+
+  // the chosen page size is remembered in this browser
+  const perPage = $('per-page');
+  try {
+    const saved = localStorage.getItem('perPage');
+    if ([...perPage.options].some(o => o.value === saved)) perPage.value = saved;
+  } catch { /* storage blocked: use the default */ }
 
   const badges = { docker: 'docker', likely: 'likely', port: 'by port', unknown: 'unknown' };
   const exposures = { public: 'All interfaces', network: 'One network', local: 'Local only' };
@@ -156,8 +163,16 @@ for (const input of document.querySelectorAll('input[type=password]')) {
       });
 
     hideTip();
+    const size = Number(perPage.value) || rows.length || 1;
+    const last = Math.max(1, Math.ceil(rows.length / size));
+    page = Math.min(page, last); // a refresh may have removed the last page
+    const start = (page - 1) * size;
+    const shown = rows.slice(start, start + size);
+    $('range').textContent = rows.length ? `${start + 1}–${start + shown.length} of ${rows.length}` : '';
+    drawPages(last);
+
     body.textContent = '';
-    for (const p of rows) {
+    for (const p of shown) {
       const tr = body.insertRow();
       cell(tr, 'Port', p.port, 'num strong');
       cell(tr, 'Proto', p.proto.toUpperCase());
@@ -181,6 +196,40 @@ for (const input of document.querySelectorAll('input[type=password]')) {
       cell(tr, 'First seen', new Date(p.first_seen).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }));
     }
     $('empty').hidden = rows.length > 0;
+  }
+
+  // Previous, the first, last and neighbouring page numbers, Next
+  function drawPages(last) {
+    const nav = $('pages');
+    const focused = nav.contains(document.activeElement) && document.activeElement.getAttribute('aria-label');
+    nav.textContent = '';
+    nav.hidden = last === 1;
+    const add = (text, target, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ghost';
+      b.textContent = text;
+      b.setAttribute('aria-label', label);
+      if (target === page && text === String(target)) b.setAttribute('aria-current', 'page');
+      b.disabled = target < 1 || target > last;
+      b.addEventListener('click', () => {
+        page = target;
+        draw();
+        if (table.getBoundingClientRect().top < 0) table.scrollIntoView();
+      });
+      nav.append(b);
+    };
+    add('‹', page - 1, 'Previous page');
+    let previous = 0;
+    for (let n = 1; n <= last; n++) {
+      if (n !== 1 && n !== last && Math.abs(n - page) > 1) continue;
+      if (n - previous > 1) nav.append('…');
+      add(String(n), n, `Page ${n}`);
+      previous = n;
+    }
+    add('›', page + 1, 'Next page');
+    // redrawing must not drop keyboard focus
+    if (focused) nav.querySelector(`[aria-label="${focused}"]:enabled`)?.focus();
   }
 
   function show(data) {
@@ -213,9 +262,17 @@ for (const input of document.querySelectorAll('input[type=password]')) {
     sortKey = th.dataset.key;
     for (const h of th.parentElement.children) h.removeAttribute('aria-sort');
     th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+    page = 1;
     draw();
   });
-  for (const id of ['q', 'f-proto', 'f-exposure']) $(id).addEventListener('input', draw);
+  for (const id of ['q', 'f-proto', 'f-exposure']) {
+    $(id).addEventListener('input', () => { page = 1; draw(); });
+  }
+  perPage.addEventListener('change', () => {
+    page = 1;
+    try { localStorage.setItem('perPage', perPage.value); } catch { /* not remembered */ }
+    draw();
+  });
   document.addEventListener('keydown', e => {
     if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
   });

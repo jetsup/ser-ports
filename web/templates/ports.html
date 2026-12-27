@@ -32,5 +32,11 @@
   </table>
   <p class="empty muted" id="empty" hidden>No ports match.</p>
 </div>
+<div class="pager">
+  <label class="check">Ports per page
+    <select id="per-page"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option><option value="0">All</option></select></label>
+  <span class="muted" id="range" role="status"></span>
+  <nav class="row" id="pages" aria-label="Pages"></nav>
+</div>
 <p class="muted small">Badges: <span class="badge docker">docker</span> named from the container list · <span class="badge likely">likely</span> inferred from the owning user and port · <span class="badge port">by port</span> the usual service for that port · <span class="badge unknown">unknown</span> owned by another user.</p>
 {{end}}
